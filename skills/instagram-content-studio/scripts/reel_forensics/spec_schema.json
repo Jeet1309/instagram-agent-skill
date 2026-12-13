@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Jeet1309/instagram-agent-skill/reel_template_spec.schema.json",
+  "title": "Reel Template Spec",
+  "description": "A frame-accurate, media-free description of a Reel's edit structure: layers, timing, masks and effects. It never embeds source frames, audio or photos.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "canvas",
+    "layers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fps": {
+          "type": "number"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "duration_s": {
+          "type": "number"
+        },
+        "frame_count": {
+          "type": "integer"
+        },
+        "has_audio": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "canvas": {
+      "type": "object",
+      "required": [
+        "width",
+        "height",
+        "fps",
+        "frame_count"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "fps": {
+          "type": "number"
+        },
+        "frame_count": {
+          "type": "integer"
+        },
+        "duration_s": {
+          "type": "number"
+        },
+        "background": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "timeline": {
+      "type": "object",
+      "properties": {
+        "cuts": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "shots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "integer"
+              },
+              "end": {
+                "type": "integer"
+              },
+              "speed": {
+                "type": "number"
+              },
+              "transition_in": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "bpm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "beats_s": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    },
+    "unmeasured": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What could not be measured (fonts, source footage, editor presets, ...)."
+    }
+  },
+  "$defs": {
+    "box": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "[x, y, w, h] in canvas pixels."
+    },
+    "mask": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "enum": [
+            "rect",
+            "ellipse",
+            "polygon"
+          ]
+        },
+        "radius_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "feather_sigma_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "animated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "shape"
+      ],
+      "additionalProperties": true
+    },
+    "effect": {
+      "type": "object",
+      "required": [
+        "type",
+        "start_frame",
+        "end_frame",
+        "region"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "gaussian_blur",
+            "pixelate",
+            "tint",
+            "glow_or_bloom",
+            "skin_smoothing",
+            "sticker_or_overlay",
+            "shape_mask",
+            "reveal_wipe",
+            "unknown_local_effect"
+          ]
+        },
+        "start_frame": {
+          "type": "integer"
+        },
+        "end_frame": {
+          "type": "integer"
+        },
+        "region": {
+          "$ref": "#/$defs/box"
+        },
+        "params": {
+          "type": "object"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "measurements": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    },
+    "transform_key": {
+      "type": "array",
+      "description": "[frame, {dx, dy, scale, rotation_deg, opacity}]",
+      "items": {}
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "start_frame",
+        "end_frame",
+        "box"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "media_slot",
+            "tile",
+            "polaroid",
+            "text",
+            "shape",
+            "sticker"
+          ]
+        },
+        "slot": {
+          "type": "string"
+        },
+        "z": {
+          "type": "integer"
+        },
+        "start_frame": {
+          "type": "integer"
+        },
+        "end_frame": {
+          "type": "integer"
+        },
+        "box": {
+          "$ref": "#/$defs/box"
+        },
+        "transforms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/transform_key"
+          }
+        },
+        "mask": {
+          "$ref": "#/$defs/mask"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "speed": {
+          "type": "number"
+        },
+        "transition": {
+          "type": "object",
+          "properties": {
+            "in": {
+              "type": "string"
+            },
+            "out": {
+              "type": "string"
+            },
+            "duration_frames": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": true
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "font_px": {
+              "type": "number"
+            },
+            "colour_rgb": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "animation": {
+              "type": "string"
+            },
+            "align": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "tolerance": {
+          "type": "object",
+          "properties": {
+            "box_px": {
+              "type": "number"
+            },
+            "frame": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": true
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "provenance": {
+          "type": "string"
+        },
+        "box_keyframes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Optional [[frame, [x,y,w,h]], ...] for masks that move or resize.",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

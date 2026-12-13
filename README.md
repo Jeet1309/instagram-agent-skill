@@ -33,7 +33,7 @@ For chat-only or custom agents (Aider, Windsurf, custom LLM wrappers), load [`sk
 
 ### Local CLI Tools Quickstart
 
-All 8 local analysis scripts run on **Python 3 standard library only** (no `pip install` or API key required):
+The original 8 scripts need nothing but Python. The Reel Template Forensics module installs its own dependencies automatically the first time it runs (OpenCV, numpy, Pillow, ffmpeg).
 
 ```sh
 cd skills/instagram-content-studio
@@ -103,6 +103,26 @@ Pre-publish text scores can catch bad hooks, but your retention graph decides wi
 2. **Router loads only what is needed:** [`skills/instagram-content-studio/SKILL.md`](skills/instagram-content-studio/SKILL.md) routes your prompt to the matching specialist guide, rubric, or Python tool without bloating your context window.
 3. **Deterministic tools + optional subagent jury run locally:** Standard-library Python 3 scripts verify timing, truncation, slop density, and jury ballots on your machine.
 4. **You stay in control:** Every workflow finishes with a copy-ready draft (or waits for your explicit confirmation if you configured optional publishing).
+
+---
+
+## Reel Template Forensics
+
+Give the skill a Reel you own and it reverse-engineers the **edit**, not the content: cut frames, pop-in layers, word onsets, clip masks, speed ramps, and region-only effects such as a blur or tint over a face. Output is a frame-accurate `template_spec.json` plus a renderer, so you can rebuild the same structure with your own photos, clips and licensed audio.
+
+```sh
+cd skills/instagram-content-studio
+python scripts/reel_forensics/selftest.py                 # synthetic end-to-end check
+python scripts/reel_forensics/probe_segment.py --video my_reel.mp4 --workdir run
+python scripts/reel_forensics/build_spec.py --workdir run
+python scripts/reel_forensics/render_template.py --spec run/template_spec.json --out run/render --media my_media
+python scripts/reel_forensics/verify_overlay.py --workdir run
+```
+
+- Dependencies install themselves (OpenCV, numpy, Pillow, ffmpeg).
+- The video is supplied by you; nothing is downloaded or scraped. No face recognition: boxes only.
+- Specs never embed your frames, audio or photos. `verify_overlay.py` must pass before a spec is delivered.
+- Details and the 12-step workflow: [`references/reel-template-forensics.md`](skills/instagram-content-studio/references/reel-template-forensics.md).
 
 ---
 

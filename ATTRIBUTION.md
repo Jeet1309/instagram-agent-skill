@@ -42,3 +42,13 @@ Notable update: Instagram's April 30, 2026 announcement extended originality pro
 ## Adaptation and scope
 
 The files under `upstream/` are included as source material and are not silently rewritten. The combined `SKILL.md` supplies agent-neutral routing and resolves conflicts: drafts first, no invented evidence, use account-specific Insights where available, and obtain explicit approval before any external write action. Some optional clients contact third-party services; review their code and upstream security documentation before use.
+
+## Original work in this repository
+
+These are new work by this repository's author, not upstream material:
+
+- `skills/instagram-content-studio/scripts/reel_jury.py` and `references/reel-jury-protocol.md`
+- `skills/instagram-content-studio/scripts/insights_lab.py`
+- `skills/instagram-content-studio/scripts/reel_forensics/` (all 14 files) and `references/reel-template-forensics.md`
+
+The Reel Template Forensics module is an original implementation: ffmpeg/OpenCV measurement, the pop-in and word-onset timing rules, the region-effect classifier and its analysis-by-synthesis check, the template schema, renderer, verifier and synthetic selftest were written for this repository. It reads the user's own video and embeds no third-party media or research corpus.

@@ -1,6 +1,6 @@
 ---
 name: instagram-content-studio
-description: Instagram strategy and content production across Reels, captions, carousels, Stories, profile, planning, research, repurposing, analytics, and optional publishing. Use when the user asks to create, improve, research, plan, or review Instagram content or an Instagram account.
+description: Instagram strategy and content production across Reels, captions, carousels, Stories, profile, planning, research, repurposing, analytics, optional publishing, and reverse-engineering a reel's edit template. Use when the user asks to create, improve, research, plan, or review Instagram content or an Instagram account, or to reverse-engineer a reel's edit template.
 ---
 
 # Instagram Content Studio
@@ -16,6 +16,7 @@ Use the included upstream prompts, scripts, references, rubrics, and templates a
 5. Platform details expire. For policy, account eligibility, format limits, hashtags, APIs, or ranking claims, verify current official Meta/Instagram documentation when research access exists. Otherwise qualify the uncertainty and avoid turning old upstream numbers into hard constraints.
 6. Use audience/account data before generic advice. Distinguish observed data, the user's interpretation, and the recommendation. Small samples and outliers do not prove causation.
 7. Ask only for missing information that materially changes the result. If enough context exists, proceed and list any assumptions briefly.
+8. Source media and privacy: when analysing a video the user supplies, never download, scrape or log in to Instagram, and never embed the source's frames, photos or audio in deliverables. Face detection only locates regions for effect analysis (boxes, never identity). Specs describe structure, timing, layout and effects only; tell the user to rebuild with their own media and licensed audio. Drafting and approval rules are unchanged.
 
 ## Toolkit location
 
@@ -47,6 +48,7 @@ Slash names shown below are optional labels, not required syntax. Any agent can 
 | Design a Trial Reel or A/B content experiment | Use the Data-informed planning and research rules below plus `scripts/insights_lab.py --demo` (or user metrics) to specify one variable under test, a 24h-72h readout, and a promotion threshold. |
 | Comment, reply, DM/collaboration copy | Load the relevant `ig-comment`, `ig-reply`, or `ig-dm` prompt in `upstream/jakeschincariol/skills/`. Draft only; do not send or bulk automate. Respect consent, context, and platform rules. |
 | Publish or schedule media | Load `upstream/sergebulaev/references/media-workflow.md`, `skills/ig-humanizer/sub-skills/illustration.md` only if generating an asset, and inspect the selected backend/client. Require explicit confirmation for the final content, assets, account, and schedule before using a write-capable integration. |
+| Clone/analyse a Reel's edit template, text timing, masks, effects from a user-supplied video | Load `references/reel-template-forensics.md` and run `scripts/reel_forensics/` (probe -> appear -> text -> clip_mask -> speed -> local_effects -> audio -> build_spec -> render -> verify). The user supplies the video; never download or embed its media. |
 
 ## Combined workflow
 
@@ -78,6 +80,8 @@ Jake's tools and the added Insights/Trial Reels lab are standard-library Python 
 python scripts/reel_jury.py demo --n 5
 python scripts/reel_jury.py personas
 python scripts/insights_lab.py --demo
+python scripts/reel_forensics/probe_segment.py --video my_reel.mp4 --workdir run
+python scripts/reel_forensics/selftest.py
 python upstream/jakeschincariol/skills/ig-reel/hookscore.py --help
 python upstream/jakeschincariol/skills/ig-reel/beats.py --help
 python upstream/jakeschincariol/skills/ig-caption/caption.py --help
